@@ -1,3 +1,75 @@
+# HomeIQ Invest V6.0 – Stabilitätsrelease
+
+Basis: HomeIQ Independent V5.8.2 (Marktmiete – deterministischer Fallback).
+V6.0 ist ausdrücklich ein Fehlerkorrektur- und Stabilitätsrelease, kein
+Neubau des Produkts. Das Design, die fünf Hauptgewichte (35/20/25/12/8),
+die korrekten Renditeformeln, das bestehende lokale Speicherformat und
+die vorhandenen Funktionen bleiben erhalten.
+
+## Änderungen
+
+- Fehlende/ungültige BFS-Leerstandsangaben werden als unbekannt behandelt,
+  nicht als 0 %. Ein tatsächlicher Leerstand von 0 % bleibt zulässig.
+- Lage ohne gemessene Daten wird neutral (50 Punkte, 0 % Datenabdeckung)
+  bewertet. Teilabdeckung bleibt sichtbar. Keine erfundenen Datenradien.
+- Mietsteigerungspotenzial nur bei Ist-Miete unter dem geschätzten Markt.
+- CSV- und Mietpreisparser prüfen die Spaltenbedeutung, Einheit, Region und
+  Mehrdeutigkeit. Unsichere Daten werden lieber verworfen, als als Mietpreis
+  ausgegeben. Die Live-Datenschemata müssen noch gegen Originalquellen
+  geprüft werden; insbesondere kann dadurch eine Quelle als nicht verfügbar
+  erscheinen. Die bestehenden drei Kantons-Notfallwerte bleiben unverändert.
+- Marktwertmodell: Begrenzung des Landanteils unabhängig vom Angebotspreis.
+- Direkte Kaufempfehlung zusätzlich nur bei positiver Liquidität,
+  max. 75 % Belehnung, vorhandener unauffälliger Marktwertprüfung,
+  mind. 70 % Lage-Datenabdeckung und bekanntem Leerstand bis 2 %.
+  Diese konservativen Startschwellen sind nicht bankverbindlich und sollen
+  später mit realen Objekten kalibriert werden. Der Score bleibt separat.
+- Validierung von Kaufpreis, negativen Kosten, Eigenkapital, Zins,
+  Amortisation, Fläche, Zimmerzahl und MFH-Einheiten vor dem Speichern.
+  Bestehende unplausible Datensätze bleiben lesbar, werden aber mit
+  Warnungen bewertet; sie sollten korrigiert werden.
+- Adress-/Objektart-/Zimmerwechsel verwerfen abgeleitete Standortdaten und
+  Benchmarks; verspätete Antworten einer alten Anfrage werden ignoriert.
+  Manuelle Finanzdaten bleiben erhalten.
+- Markt-Timeout auf 22 Sekunden angehoben; Cache-Grösse beschränkt.
+  Diagnosedaten werden in der Analyse mitgeführt. Keine Cloud-Änderungen.
+
+## Lokal starten / Deployment
+
+- Node.js 22.13+ (empfohlen Node 24 für die Tests).
+- `npm install`, `npm run dev` für das Vite-Frontend.
+- `npm run build` für den Produktionsbuild.
+- Wie in der Vorversion benötigen /api/location und /api/market die
+  Serverless-Umgebung (z. B. Vercel); Vite allein stellt diese Routen nicht
+  bereit.
+- Bestehenden Deployment-Workflow beibehalten. Vor dem Live-Deployment
+  zunächst in einer separaten Preview testen.
+
+## Prüfung
+
+`npm test` führt die 32 regressionsbezogenen Tests ohne zusätzliche
+Testbibliothek aus. Getestet wurden die ausgelieferten Berechnungen,
+Score-Gewichte, Parser, API-Validierung und die Zurücksetzung der Daten.
+Beide Serverless-Dateien wurden zusätzlich mit `node --check` geprüft.
+
+In der verwendeten Prüfungsumgebung fehlen die npm-Pakete; ein
+vollständiger Build, Live-API-Tests, Browser-/Mobiltests und
+End-to-End-Tests des Deployments wurden daher nicht durchgeführt.
+Die Tests verwenden synthetische bzw. simulierte Daten. Bereits in V5.8.2
+gespeicherte Standort-/Marktdaten können alte Fehler enthalten: nach dem
+Upgrade bitte Standortdaten der bestehenden Analysen neu laden.
+
+## Bewusst nicht in V6.0 enthalten
+
+Echte 10-km-Gemeindeinterpolation, Kantonsabdeckung über alle 26 Kantone,
+Cloud-Datenbank, Login/Premium-Zahlung, neue Kostenannahmen,
+Steuer-/Zins-Stresstest und neue Funktionen. Diese bleiben separate
+Entwicklungsschritte. Keine Änderung an der Live-Anwendung.
+
+---
+
+## Historische Versionsnotizen
+
 # HomeIQ Invest V5.7.1
 
 ## V5.7.1 – Calculation & Score Audit
